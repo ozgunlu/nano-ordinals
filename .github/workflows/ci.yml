@@ -1,0 +1,27 @@
+name: CI
+on: [push, pull_request]
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: '3.x' }
+
+      - name: Write sample CSVs
+        run: |
+          printf "a,b\n1,2\n3,4\n" > h.csv
+          printf "1;2\n3;4\n" > nh.csv
+
+      # module checks
+      - run: python -c "import app_min; assert app_min.o(1)=='1st'"
+      - run: python -c "import app_min; assert app_min.o(11)=='11th'"
+      - run: python -c "import app_min; assert app_min.o(-3)=='-3rd'"
+      - run: python -c "import app_min; assert app_min.c('21st')==21 and app_min.c('101ST')==101"
+
+      # CLI checks
+      - run: pip install .
+      - run: nano-ordinals 42 | grep -q '^42nd$'
+      - run: nano-ordinals 101 | grep -q '^101st$'
+      - run: nano-ordinals 21st | grep -q '^21$'
